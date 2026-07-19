@@ -1,0 +1,50 @@
+export type ProductCategory = "masculino" | "feminino" | "unissex";
+
+export interface ProductImage {
+  url: string;
+  order: number;
+}
+
+export interface ProductSize {
+  size: string;
+  stock: number;
+}
+
+export interface Product {
+  id: string;
+  name: string;
+  brand: string;
+  category: ProductCategory;
+  description: string;
+  price: number;
+  salePrice: number | null;
+  isFeatured: boolean;
+  isNew: boolean;
+  isSale: boolean;
+  isActive: boolean;
+  images: ProductImage[];
+  sizes: ProductSize[];
+  /** Hue used by the mock image placeholder; irrelevant once real photos exist. */
+  accentColor: string;
+}
+
+export interface Banner {
+  id: string;
+  title: string;
+  subtitle: string;
+  linkUrl: string;
+  linkLabel: string;
+  order: number;
+  isActive: boolean;
+  accentColor: string;
+}
+
+export interface CartItem {
+  productId: string;
+  name: string;
+  brand: string;
+  size: string;
+  quantity: number;
+  unitPrice: number;
+  accentColor: string;
+}

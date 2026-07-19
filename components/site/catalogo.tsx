@@ -1,0 +1,214 @@
+"use client";
+
+import { useMemo } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
+import { ProductCard } from "@/components/site/product-card";
+import { brands, categories, priceBounds, products, allSizes } from "@/lib/data/mock-products";
+import { useFilterStore } from "@/lib/store/filter-store";
+import { formatCurrency } from "@/lib/whatsapp";
+
+export function Catalogo() {
+  const {
+    category,
+    brand,
+    size,
+    priceRange,
+    onlySale,
+    onlyNew,
+    setCategory,
+    setBrand,
+    setSize,
+    setPriceRange,
+    setOnlySale,
+    setOnlyNew,
+    reset,
+  } = useFilterStore();
+
+  const filtered = useMemo(() => {
+    return products.filter((p) => {
+      if (!p.isActive) return false;
+      if (category !== "all" && p.category !== category) return false;
+      if (brand !== "all" && p.brand !== brand) return false;
+      if (size !== "all" && !p.sizes.some((s) => s.size === size && s.stock > 0))
+        return false;
+      const effectivePrice = p.salePrice ?? p.price;
+      if (effectivePrice < priceRange[0] || effectivePrice > priceRange[1])
+        return false;
+      if (onlySale && !p.isSale) return false;
+      if (onlyNew && !p.isNew) return false;
+      return true;
+    });
+  }, [category, brand, size, priceRange, onlySale, onlyNew]);
+
+  const hasActiveFilters =
+    category !== "all" ||
+    brand !== "all" ||
+    size !== "all" ||
+    onlySale ||
+    onlyNew ||
+    priceRange[0] !== priceBounds.min ||
+    priceRange[1] !== priceBounds.max;
+
+  return (
+    <section id="catalogo" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-20 sm:px-6 lg:px-8">
+      <div className="flex items-end justify-between">
+        <h2 className="text-2xl font-black uppercase tracking-tight text-white sm:text-3xl">
+          Catálogo Completo
+        </h2>
+        <span className="text-sm text-neutral-500">{filtered.length} pares</span>
+      </div>
+
+      <div className="mt-8 flex flex-col gap-6 lg:flex-row">
+        <aside className="flex flex-col gap-6 rounded-xl border border-white/10 p-5 lg:w-64 lg:shrink-0">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-semibold uppercase tracking-wide text-white">Filtros</p>
+            {hasActiveFilters && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={reset}
+                className="h-auto p-0 text-xs text-orange-500 hover:bg-transparent hover:text-orange-400"
+              >
+                Limpar
+              </Button>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-xs text-neutral-400">Categoria</Label>
+            <Select
+              value={category}
+              onValueChange={(v) => setCategory((v ?? "all") as typeof category)}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue>
+                  {(v: string) =>
+                    categories.find((c) => c.value === v)?.label ?? "Todas"
+                  }
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todas</SelectItem>
+                {categories.map((c) => (
+                  <SelectItem key={c.value} value={c.value}>
+                    {c.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-xs text-neutral-400">Marca</Label>
+            <Select value={brand} onValueChange={(v) => setBrand(v ?? "all")}>
+              <SelectTrigger className="w-full">
+                <SelectValue>{(v: string) => (v === "all" ? "Todas" : v)}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todas</SelectItem>
+                {brands.map((b) => (
+                  <SelectItem key={b} value={b}>
+                    {b}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-xs text-neutral-400">Tamanho</Label>
+            <Select value={size} onValueChange={(v) => setSize(v ?? "all")}>
+              <SelectTrigger className="w-full">
+                <SelectValue>{(v: string) => (v === "all" ? "Todos" : v)}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos</SelectItem>
+                {allSizes.map((s) => (
+                  <SelectItem key={s} value={s}>
+                    {s}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-3">
+            <Label className="text-xs text-neutral-400">
+              Faixa de preço: {formatCurrency(priceRange[0])} — {formatCurrency(priceRange[1])}
+            </Label>
+            <Slider
+              min={priceBounds.min}
+              max={priceBounds.max}
+              step={10}
+              value={priceRange}
+              onValueChange={(v) => setPriceRange(v as [number, number])}
+            />
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id="only-sale"
+              checked={onlySale}
+              onCheckedChange={(v) => setOnlySale(v === true)}
+            />
+            <Label htmlFor="only-sale" className="text-sm text-neutral-300">
+              Somente promoções
+            </Label>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id="only-new"
+              checked={onlyNew}
+              onCheckedChange={(v) => setOnlyNew(v === true)}
+            />
+            <Label htmlFor="only-new" className="text-sm text-neutral-300">
+              Somente lançamentos
+            </Label>
+          </div>
+
+          {hasActiveFilters && (
+            <div className="flex flex-wrap gap-1.5">
+              {category !== "all" && <Badge variant="secondary">{category}</Badge>}
+              {brand !== "all" && <Badge variant="secondary">{brand}</Badge>}
+              {size !== "all" && <Badge variant="secondary">tam. {size}</Badge>}
+              {onlySale && <Badge variant="secondary">promoção</Badge>}
+              {onlyNew && <Badge variant="secondary">lançamento</Badge>}
+            </div>
+          )}
+        </aside>
+
+        <div className="flex-1">
+          {filtered.length === 0 ? (
+            <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-white/10 py-24 text-center">
+              <p className="text-lg font-semibold text-white">Nenhum tênis encontrado</p>
+              <p className="text-sm text-neutral-400">
+                Tente ajustar os filtros para ver mais opções.
+              </p>
+              <Button variant="outline" onClick={reset}>
+                Limpar filtros
+              </Button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3">
+              {filtered.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

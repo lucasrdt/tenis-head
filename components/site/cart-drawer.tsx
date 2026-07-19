@@ -1,0 +1,125 @@
+"use client";
+
+import { Minus, Plus, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  Sheet,
+  SheetContent,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { ProductImagePlaceholder } from "@/components/site/product-image-placeholder";
+import { useCartStore } from "@/lib/store/cart-store";
+import { buildWhatsAppUrl, formatCurrency } from "@/lib/whatsapp";
+
+export function CartDrawer() {
+  const isOpen = useCartStore((s) => s.isOpen);
+  const items = useCartStore((s) => s.items);
+  const closeCart = useCartStore((s) => s.closeCart);
+  const updateQuantity = useCartStore((s) => s.updateQuantity);
+  const removeItem = useCartStore((s) => s.removeItem);
+
+  const total = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+
+  function handleCheckout() {
+    window.open(buildWhatsAppUrl(items), "_blank", "noopener,noreferrer");
+  }
+
+  return (
+    <Sheet open={isOpen} onOpenChange={(open) => !open && closeCart()}>
+      <SheetContent side="right" className="flex w-full flex-col gap-0 bg-black p-0 text-white sm:max-w-md">
+        <SheetHeader className="border-b border-white/10 px-6 py-4">
+          <SheetTitle className="text-white">Seu carrinho</SheetTitle>
+        </SheetHeader>
+
+        {items.length === 0 ? (
+          <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center">
+            <p className="text-sm text-neutral-400">Seu carrinho está vazio.</p>
+          </div>
+        ) : (
+          <ScrollArea className="flex-1 px-6">
+            <ul className="divide-y divide-white/10">
+              {items.map((item) => (
+                <li key={`${item.productId}-${item.size}`} className="flex gap-3 py-4">
+                  <ProductImagePlaceholder
+                    accentColor={item.accentColor}
+                    label={item.name}
+                    className="size-20 shrink-0 rounded-md"
+                  />
+                  <div className="flex flex-1 flex-col gap-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="text-xs uppercase tracking-wide text-neutral-400">
+                          {item.brand}
+                        </p>
+                        <p className="text-sm font-medium">{item.name}</p>
+                        <p className="text-xs text-neutral-400">Tam. {item.size}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeItem(item.productId, item.size)}
+                        className="text-neutral-500 hover:text-red-400"
+                        aria-label="Remover item"
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
+                    </div>
+                    <div className="mt-auto flex items-center justify-between">
+                      <div className="flex items-center gap-2 rounded-md border border-white/20">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateQuantity(item.productId, item.size, item.quantity - 1)
+                          }
+                          className="flex size-7 items-center justify-center text-white hover:text-orange-500"
+                          aria-label="Diminuir quantidade"
+                        >
+                          <Minus className="size-3" />
+                        </button>
+                        <span className="w-4 text-center text-sm">{item.quantity}</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateQuantity(item.productId, item.size, item.quantity + 1)
+                          }
+                          className="flex size-7 items-center justify-center text-white hover:text-orange-500"
+                          aria-label="Aumentar quantidade"
+                        >
+                          <Plus className="size-3" />
+                        </button>
+                      </div>
+                      <span className="text-sm font-semibold">
+                        {formatCurrency(item.unitPrice * item.quantity)}
+                      </span>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </ScrollArea>
+        )}
+
+        {items.length > 0 && (
+          <SheetFooter className="gap-3 border-t border-white/10 px-6 py-5">
+            <div className="flex items-center justify-between text-base font-semibold">
+              <span>Total</span>
+              <span>{formatCurrency(total)}</span>
+            </div>
+            <Button
+              size="lg"
+              onClick={handleCheckout}
+              className="w-full bg-emerald-600 hover:bg-emerald-500"
+            >
+              Finalizar no WhatsApp
+            </Button>
+            <p className="text-center text-xs text-neutral-500">
+              A negociação final acontece pelo WhatsApp da loja.
+            </p>
+          </SheetFooter>
+        )}
+      </SheetContent>
+    </Sheet>
+  );
+}
