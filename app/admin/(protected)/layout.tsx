@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { LayoutDashboard, LogOut, Package, Image as ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { auth } from "@/lib/auth";
@@ -32,14 +33,14 @@ export default async function AdminProtectedLayout({
           {NAV_LINKS.map((link) => {
             const Icon = link.icon;
             return (
-              <a
+              <Link
                 key={link.href}
                 href={link.href}
                 className="flex items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-neutral-300 transition-colors hover:bg-white/10 hover:text-white"
               >
                 <Icon className="size-4" />
                 {link.label}
-              </a>
+              </Link>
             );
           })}
         </nav>
