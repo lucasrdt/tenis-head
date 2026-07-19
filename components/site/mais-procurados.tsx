@@ -1,7 +1,7 @@
 import { ProductCard } from "@/components/site/product-card";
-import { products } from "@/lib/data/mock-products";
+import type { Product } from "@/lib/types";
 
-export function MaisProcurados() {
+export function MaisProcurados({ products }: { products: Product[] }) {
   const featured = products.filter((p) => p.isActive && p.isFeatured);
 
   return (

@@ -11,3 +11,66 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum ProductCategory {
+  masculino
+  feminino
+  unissex
+}
+
+model Product {
+  id          String          @id @default(cuid())
+  name        String
+  brand       String
+  category    ProductCategory
+  description String
+  price       Decimal         @db.Decimal(10, 2)
+  salePrice   Decimal?        @db.Decimal(10, 2)
+  isFeatured  Boolean         @default(false)
+  isNew       Boolean         @default(false)
+  isSale      Boolean         @default(false)
+  isActive    Boolean         @default(true)
+  images      ProductImage[]
+  sizes       ProductSize[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([category])
+  @@index([brand])
+  @@index([isActive])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  url       String
+  order     Int     @default(0)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId String
+
+  @@index([productId])
+}
+
+model ProductSize {
+  id        String  @id @default(cuid())
+  size      String
+  stock     Int     @default(0)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId String
+
+  @@unique([productId, size])
+}
+
+model Banner {
+  id        String   @id @default(cuid())
+  title     String
+  subtitle  String
+  // Nullable until Fase 4 admin lets the store upload a real hero image;
+  // the frontend falls back to a derived gradient placeholder until then.
+  imageUrl  String?
+  linkUrl   String
+  linkLabel String
+  order     Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

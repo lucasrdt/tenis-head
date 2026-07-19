@@ -11,13 +11,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ProductImagePlaceholder } from "@/components/site/product-image-placeholder";
-import { products } from "@/lib/data/mock-products";
 import { useCartStore } from "@/lib/store/cart-store";
 import { useQuickViewStore } from "@/lib/store/quick-view-store";
 import { formatCurrency } from "@/lib/whatsapp";
 import type { Product } from "@/lib/types";
 
-export function ProductQuickView() {
+export function ProductQuickView({ products }: { products: Product[] }) {
   const productId = useQuickViewStore((s) => s.productId);
   const close = useQuickViewStore((s) => s.close);
   const product = products.find((p) => p.id === productId) ?? null;

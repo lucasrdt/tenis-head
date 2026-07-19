@@ -1,12 +1,12 @@
 import { create } from "zustand";
 import type { ProductCategory } from "@/lib/types";
-import { priceBounds } from "@/lib/data/mock-products";
 
 export interface FilterState {
   category: ProductCategory | "all";
   brand: string | "all";
   size: string | "all";
-  priceRange: [number, number];
+  /** null = no user override, use the full price range derived from the catalog. */
+  priceRange: [number, number] | null;
   onlySale: boolean;
   onlyNew: boolean;
   setCategory: (category: FilterState["category"]) => void;
@@ -23,7 +23,7 @@ const defaults = {
   category: "all" as const,
   brand: "all" as const,
   size: "all" as const,
-  priceRange: [priceBounds.min, priceBounds.max] as [number, number],
+  priceRange: null as [number, number] | null,
   onlySale: false,
   onlyNew: false,
 };

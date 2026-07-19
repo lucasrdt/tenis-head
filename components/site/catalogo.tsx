@@ -14,11 +14,12 @@ import {
 } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { ProductCard } from "@/components/site/product-card";
-import { brands, categories, priceBounds, products, allSizes } from "@/lib/data/mock-products";
+import { allSizes, categories } from "@/lib/constants";
 import { useFilterStore } from "@/lib/store/filter-store";
 import { formatCurrency } from "@/lib/whatsapp";
+import type { Product } from "@/lib/types";
 
-export function Catalogo() {
+export function Catalogo({ products }: { products: Product[] }) {
   const {
     category,
     brand,
@@ -35,6 +36,24 @@ export function Catalogo() {
     reset,
   } = useFilterStore();
 
+  const brands = useMemo(
+    () => Array.from(new Set(products.map((p) => p.brand))).sort(),
+    [products],
+  );
+
+  const bounds = useMemo(() => {
+    const prices = products.map((p) => p.salePrice ?? p.price);
+    return {
+      min: prices.length ? Math.floor(Math.min(...prices)) : 0,
+      max: prices.length ? Math.ceil(Math.max(...prices)) : 0,
+    };
+  }, [products]);
+
+  const effectiveRange = useMemo<[number, number]>(
+    () => priceRange ?? [bounds.min, bounds.max],
+    [priceRange, bounds],
+  );
+
   const filtered = useMemo(() => {
     return products.filter((p) => {
       if (!p.isActive) return false;
@@ -43,13 +62,13 @@ export function Catalogo() {
       if (size !== "all" && !p.sizes.some((s) => s.size === size && s.stock > 0))
         return false;
       const effectivePrice = p.salePrice ?? p.price;
-      if (effectivePrice < priceRange[0] || effectivePrice > priceRange[1])
+      if (effectivePrice < effectiveRange[0] || effectivePrice > effectiveRange[1])
         return false;
       if (onlySale && !p.isSale) return false;
       if (onlyNew && !p.isNew) return false;
       return true;
     });
-  }, [category, brand, size, priceRange, onlySale, onlyNew]);
+  }, [products, category, brand, size, effectiveRange, onlySale, onlyNew]);
 
   const hasActiveFilters =
     category !== "all" ||
@@ -57,8 +76,7 @@ export function Catalogo() {
     size !== "all" ||
     onlySale ||
     onlyNew ||
-    priceRange[0] !== priceBounds.min ||
-    priceRange[1] !== priceBounds.max;
+    priceRange !== null;
 
   return (
     <section id="catalogo" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-20 sm:px-6 lg:px-8">
@@ -145,13 +163,14 @@ export function Catalogo() {
 
           <div className="space-y-3">
             <Label className="text-xs text-neutral-400">
-              Faixa de preço: {formatCurrency(priceRange[0])} — {formatCurrency(priceRange[1])}
+              Faixa de preço: {formatCurrency(effectiveRange[0])} —{" "}
+              {formatCurrency(effectiveRange[1])}
             </Label>
             <Slider
-              min={priceBounds.min}
-              max={priceBounds.max}
+              min={bounds.min}
+              max={bounds.max}
               step={10}
-              value={priceRange}
+              value={effectiveRange}
               onValueChange={(v) => setPriceRange(v as [number, number])}
             />
           </div>

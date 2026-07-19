@@ -1,8 +1,20 @@
 import { SneakerIcon } from "@/components/site/icons/sneaker-icon";
-import { banners } from "@/lib/data/mock-banners";
+import type { Banner } from "@/lib/types";
 
-export function Hero() {
-  const banner = banners.find((b) => b.isActive) ?? banners[0];
+const FALLBACK_BANNER: Banner = {
+  id: "fallback",
+  title: "NOVA COLEÇÃO NA RUA",
+  subtitle: "Lançamentos streetwear direto na sua caixa de entrada do WhatsApp",
+  imageUrl: null,
+  linkUrl: "#catalogo",
+  linkLabel: "Ver catálogo",
+  order: 0,
+  isActive: true,
+  accentColor: "#f97316",
+};
+
+export function Hero({ banners }: { banners: Banner[] }) {
+  const banner = banners[0] ?? FALLBACK_BANNER;
 
   return (
     <section

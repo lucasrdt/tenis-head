@@ -318,14 +318,3 @@ export const products: Product[] = [
   },
 ];
 
-export const brands = Array.from(new Set(products.map((p) => p.brand))).sort();
-export const categories: Array<{ value: Product["category"]; label: string }> = [
-  { value: "masculino", label: "Masculino" },
-  { value: "feminino", label: "Feminino" },
-  { value: "unissex", label: "Unissex" },
-];
-export const allSizes = BR_SIZES;
-export const priceBounds = {
-  min: Math.floor(Math.min(...products.map((p) => p.salePrice ?? p.price))),
-  max: Math.ceil(Math.max(...products.map((p) => p.price))),
-};

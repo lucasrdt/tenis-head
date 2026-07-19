@@ -4,15 +4,19 @@ import { Header } from "@/components/site/header";
 import { Hero } from "@/components/site/hero";
 import { MaisProcurados } from "@/components/site/mais-procurados";
 import { Sobre } from "@/components/site/sobre";
+import { getActiveBanners } from "@/lib/data-access/banners";
+import { getProducts } from "@/lib/data-access/products";
 
-export default function Home() {
+export default async function Home() {
+  const [products, banners] = await Promise.all([getProducts(), getActiveBanners()]);
+
   return (
     <>
       <Header />
       <main>
-        <Hero />
-        <MaisProcurados />
-        <Catalogo />
+        <Hero banners={banners} />
+        <MaisProcurados products={products} />
+        <Catalogo products={products} />
         <Sobre />
       </main>
       <Footer />
