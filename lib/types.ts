@@ -50,3 +50,33 @@ export interface CartItem {
   accentColor: string;
   imageUrl: string | null;
 }
+
+export type OrderStatus =
+  | "novo"
+  | "em_atendimento"
+  | "confirmado"
+  | "enviado"
+  | "concluido"
+  | "cancelado";
+
+export interface OrderItem {
+  id: string;
+  productId: string | null;
+  productName: string;
+  brand: string;
+  size: string;
+  quantity: number;
+  unitPrice: number;
+}
+
+export interface Order {
+  id: string;
+  customerName: string;
+  customerPhone: string;
+  status: OrderStatus;
+  totalAmount: number;
+  notes: string | null;
+  items: OrderItem[];
+  createdAt: string;
+  updatedAt: string;
+}

@@ -1,7 +1,11 @@
 "use client";
 
+import { useState, useTransition } from "react";
 import { Minus, Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Sheet,
@@ -11,6 +15,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { ProductImage } from "@/components/site/product-image";
+import { createOrder } from "@/lib/actions/create-order";
 import { useCartStore } from "@/lib/store/cart-store";
 import { buildWhatsAppUrl, formatCurrency } from "@/lib/whatsapp";
 
@@ -20,11 +25,48 @@ export function CartDrawer() {
   const closeCart = useCartStore((s) => s.closeCart);
   const updateQuantity = useCartStore((s) => s.updateQuantity);
   const removeItem = useCartStore((s) => s.removeItem);
+  const clearCart = useCartStore((s) => s.clearCart);
+
+  const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [isPending, startTransition] = useTransition();
 
   const total = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+  const isNameValid = customerName.trim().length > 0;
+  const isPhoneValid = customerPhone.replace(/\D/g, "").length >= 10;
+  const canCheckout = isNameValid && isPhoneValid && items.length > 0;
 
   function handleCheckout() {
-    window.open(buildWhatsAppUrl(items), "_blank", "noopener,noreferrer");
+    if (!canCheckout) return;
+    startTransition(async () => {
+      const result = await createOrder({
+        customerName: customerName.trim(),
+        customerPhone: customerPhone.trim(),
+        items: items.map((item) => ({
+          productId: item.productId,
+          name: item.name,
+          brand: item.brand,
+          size: item.size,
+          quantity: item.quantity,
+          unitPrice: item.unitPrice,
+        })),
+      });
+
+      if (!result.success) {
+        toast.error(result.error ?? "Não foi possível registrar o pedido.");
+        return;
+      }
+
+      window.open(
+        buildWhatsAppUrl(items, customerName.trim()),
+        "_blank",
+        "noopener,noreferrer",
+      );
+      clearCart();
+      setCustomerName("");
+      setCustomerPhone("");
+      closeCart();
+    });
   }
 
   return (
@@ -108,12 +150,38 @@ export function CartDrawer() {
               <span>Total</span>
               <span>{formatCurrency(total)}</span>
             </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="cart-customer-name" className="text-xs text-neutral-400">
+                Seu nome
+              </Label>
+              <Input
+                id="cart-customer-name"
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+                placeholder="Como podemos te chamar?"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="cart-customer-phone" className="text-xs text-neutral-400">
+                Seu WhatsApp
+              </Label>
+              <Input
+                id="cart-customer-phone"
+                value={customerPhone}
+                onChange={(e) => setCustomerPhone(e.target.value)}
+                placeholder="(00) 00000-0000"
+                inputMode="tel"
+              />
+            </div>
+
             <Button
               size="lg"
               onClick={handleCheckout}
+              disabled={!canCheckout || isPending}
               className="w-full bg-emerald-600 hover:bg-emerald-500"
             >
-              Finalizar no WhatsApp
+              {isPending ? "Enviando..." : "Finalizar no WhatsApp"}
             </Button>
             <p className="text-center text-xs text-neutral-500">
               A negociação final acontece pelo WhatsApp da loja.

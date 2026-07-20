@@ -8,9 +8,9 @@ export function formatCurrency(value: number): string {
   return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
-export function buildWhatsAppMessage(items: CartItem[]): string {
+export function buildWhatsAppMessage(items: CartItem[], customerName: string): string {
   const lines = [
-    "Olá! Quero fechar esse pedido na Tênis Head:",
+    `Olá! Meu nome é ${customerName} e quero fechar esse pedido na Tênis Head:`,
     "",
     ...items.map((item, index) => {
       const subtotal = formatCurrency(item.unitPrice * item.quantity);
@@ -22,7 +22,13 @@ export function buildWhatsAppMessage(items: CartItem[]): string {
   return lines.join("\n");
 }
 
-export function buildWhatsAppUrl(items: CartItem[]): string {
-  const message = buildWhatsAppMessage(items);
+export function buildWhatsAppUrl(items: CartItem[], customerName: string): string {
+  const message = buildWhatsAppMessage(items, customerName);
   return `https://wa.me/${STORE_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+
+/** Normalizes a customer-entered phone into wa.me format (assumes BR numbers without a country code). */
+export function formatPhoneForWhatsApp(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  return digits.length <= 11 ? `55${digits}` : digits;
 }

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { LayoutDashboard, LogOut, Package, Image as ImageIcon } from "lucide-react";
+import { LayoutDashboard, LogOut, Package, Image as ImageIcon, ClipboardList } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { auth } from "@/lib/auth";
 import { logoutAction } from "./actions";
@@ -9,6 +9,7 @@ const NAV_LINKS = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/produtos", label: "Produtos", icon: Package },
   { href: "/admin/banners", label: "Banners", icon: ImageIcon },
+  { href: "/admin/pedidos", label: "Pedidos", icon: ClipboardList },
 ];
 
 export default async function AdminProtectedLayout({

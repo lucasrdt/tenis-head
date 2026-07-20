@@ -32,6 +32,7 @@ model Product {
   isActive    Boolean         @default(true)
   images      ProductImage[]
   sizes       ProductSize[]
+  orderItems  OrderItem[]
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
 
@@ -80,4 +81,44 @@ model AdminUser {
   email        String   @unique
   passwordHash String
   createdAt    DateTime @default(now())
+}
+
+enum OrderStatus {
+  novo
+  em_atendimento
+  confirmado
+  enviado
+  concluido
+  cancelado
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  customerName  String
+  customerPhone String
+  status        OrderStatus @default(novo)
+  totalAmount   Decimal     @db.Decimal(10, 2)
+  notes         String?
+  items         OrderItem[]
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id          String   @id @default(cuid())
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId     String
+  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productId   String?
+  // Snapshot — survives product edits/deletion so order history never changes retroactively.
+  productName String
+  brand       String
+  size        String
+  quantity    Int
+  unitPrice   Decimal  @db.Decimal(10, 2)
+
+  @@index([orderId])
 }
