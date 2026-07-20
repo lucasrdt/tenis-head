@@ -122,3 +122,22 @@ model OrderItem {
 
   @@index([orderId])
 }
+
+enum ExpenseCategory {
+  fornecedor
+  aluguel
+  marketing
+  operacional
+  outro
+}
+
+model Expense {
+  id          String          @id @default(cuid())
+  description String
+  category    ExpenseCategory
+  amount      Decimal         @db.Decimal(10, 2)
+  date        DateTime
+  createdAt   DateTime        @default(now())
+
+  @@index([date])
+}

@@ -80,3 +80,30 @@ export interface Order {
   createdAt: string;
   updatedAt: string;
 }
+
+export type ExpenseCategory = "fornecedor" | "aluguel" | "marketing" | "operacional" | "outro";
+
+export interface Expense {
+  id: string;
+  description: string;
+  category: ExpenseCategory;
+  amount: number;
+  date: string;
+}
+
+export interface MonthlyFinance {
+  /** "2026-07" — sort key */
+  month: string;
+  /** "Jul/26" — display label */
+  label: string;
+  revenue: number;
+  expenses: number;
+}
+
+export interface FinanceOverview {
+  totalRevenue: number;
+  totalExpenses: number;
+  profit: number;
+  monthly: MonthlyFinance[];
+  expensesList: Expense[];
+}
