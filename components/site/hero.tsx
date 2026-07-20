@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { SneakerIcon } from "@/components/site/icons/sneaker-icon";
 import type { Banner } from "@/lib/types";
 
@@ -21,12 +22,26 @@ export function Hero({ banners }: { banners: Banner[] }) {
       id="topo"
       className="relative flex min-h-[85vh] items-center overflow-hidden bg-black pt-16"
     >
-      <div
-        className="absolute inset-0 opacity-30"
-        style={{
-          background: `radial-gradient(circle at 30% 40%, ${banner.accentColor}, transparent 60%)`,
-        }}
-      />
+      {banner.imageUrl ? (
+        <>
+          <Image
+            src={banner.imageUrl}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover opacity-60"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/20" />
+        </>
+      ) : (
+        <div
+          className="absolute inset-0 opacity-30"
+          style={{
+            background: `radial-gradient(circle at 30% 40%, ${banner.accentColor}, transparent 60%)`,
+          }}
+        />
+      )}
       <SneakerIcon className="absolute -right-24 bottom-0 w-[140%] max-w-none text-white/[0.04] sm:w-[70%]" />
 
       <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">

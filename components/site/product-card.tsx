@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import { ProductImagePlaceholder } from "@/components/site/product-image-placeholder";
+import { ProductImage } from "@/components/site/product-image";
 import { useQuickViewStore } from "@/lib/store/quick-view-store";
 import { formatCurrency } from "@/lib/whatsapp";
 import type { Product } from "@/lib/types";
@@ -18,7 +18,8 @@ export function ProductCard({ product }: { product: Product }) {
       className="group flex flex-col text-left"
     >
       <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-neutral-900">
-        <ProductImagePlaceholder
+        <ProductImage
+          url={product.images[0]?.url}
           accentColor={product.accentColor}
           label={`${product.brand} ${product.name}`}
           className="h-full w-full transition-transform duration-500 group-hover:scale-105"

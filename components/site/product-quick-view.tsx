@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ProductImagePlaceholder } from "@/components/site/product-image-placeholder";
+import { ProductImage } from "@/components/site/product-image";
 import { useCartStore } from "@/lib/store/cart-store";
 import { useQuickViewStore } from "@/lib/store/quick-view-store";
 import { formatCurrency } from "@/lib/whatsapp";
@@ -50,6 +50,7 @@ function QuickViewBody({
       quantity: 1,
       unitPrice: product.salePrice ?? product.price,
       accentColor: product.accentColor,
+      imageUrl: product.images[0]?.url ?? null,
     });
     toast.success(`${product.brand} ${product.name} adicionado ao carrinho`);
     onDone();
@@ -57,7 +58,8 @@ function QuickViewBody({
 
   return (
     <div className="grid sm:grid-cols-2">
-      <ProductImagePlaceholder
+      <ProductImage
+        url={product.images[0]?.url}
         accentColor={product.accentColor}
         label={`${product.brand} ${product.name}`}
         className="aspect-square w-full sm:aspect-auto sm:h-full"

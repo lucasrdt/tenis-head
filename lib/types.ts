@@ -48,4 +48,5 @@ export interface CartItem {
   quantity: number;
   unitPrice: number;
   accentColor: string;
+  imageUrl: string | null;
 }

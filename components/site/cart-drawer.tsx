@@ -10,7 +10,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { ProductImagePlaceholder } from "@/components/site/product-image-placeholder";
+import { ProductImage } from "@/components/site/product-image";
 import { useCartStore } from "@/lib/store/cart-store";
 import { buildWhatsAppUrl, formatCurrency } from "@/lib/whatsapp";
 
@@ -43,7 +43,8 @@ export function CartDrawer() {
             <ul className="divide-y divide-white/10">
               {items.map((item) => (
                 <li key={`${item.productId}-${item.size}`} className="flex gap-3 py-4">
-                  <ProductImagePlaceholder
+                  <ProductImage
+                    url={item.imageUrl}
                     accentColor={item.accentColor}
                     label={item.name}
                     className="size-20 shrink-0 rounded-md"
