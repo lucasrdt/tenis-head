@@ -1,7 +1,9 @@
+import { Reveal } from "@/components/site/reveal";
+
 export function Sobre() {
   return (
     <section id="sobre" className="scroll-mt-20 border-t border-white/10 bg-neutral-950">
-      <div className="mx-auto max-w-4xl px-4 py-24 text-center sm:px-6 lg:px-8">
+      <Reveal className="mx-auto max-w-4xl px-4 py-24 text-center sm:px-6 lg:px-8">
         <p className="text-sm font-semibold uppercase tracking-[0.3em] text-orange-500">
           Sobre a loja
         </p>
@@ -13,7 +15,7 @@ export function Sobre() {
           atendimento direto pelo WhatsApp, sem burocracia. Aqui você monta o carrinho, manda pra
           gente e fecha o pedido igual conversa com um amigo que entende de sneaker.
         </p>
-      </div>
+      </Reveal>
     </section>
   );
 }

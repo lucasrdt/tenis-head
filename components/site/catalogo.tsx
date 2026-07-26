@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { ProductCard } from "@/components/site/product-card";
+import { Reveal } from "@/components/site/reveal";
 import { allSizes, categories } from "@/lib/constants";
 import { useFilterStore } from "@/lib/store/filter-store";
 import { formatCurrency } from "@/lib/whatsapp";
@@ -80,12 +81,14 @@ export function Catalogo({ products }: { products: Product[] }) {
 
   return (
     <section id="catalogo" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-20 sm:px-6 lg:px-8">
-      <div className="flex items-end justify-between">
-        <h2 className="text-2xl font-black uppercase tracking-tight text-white sm:text-3xl">
-          Catálogo Completo
-        </h2>
-        <span className="text-sm text-neutral-500">{filtered.length} pares</span>
-      </div>
+      <Reveal>
+        <div className="flex items-end justify-between">
+          <h2 className="text-2xl font-black uppercase tracking-tight text-white sm:text-3xl">
+            Catálogo Completo
+          </h2>
+          <span className="text-sm text-neutral-500">{filtered.length} pares</span>
+        </div>
+      </Reveal>
 
       <div className="mt-8 flex flex-col gap-6 lg:flex-row">
         <aside className="flex flex-col gap-6 rounded-xl border border-white/10 p-5 lg:w-64 lg:shrink-0">
